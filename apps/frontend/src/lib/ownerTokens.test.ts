@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import {
 	getOwnerToken,
 	hasOwnerToken,
+	latestOwnedListId,
 	OwnerTokenNotStored,
 	setOwnerToken,
 } from "./ownerTokens.ts";
@@ -28,6 +29,15 @@ describe("ownerTokens", () => {
 		setOwnerToken("b", "token-b");
 		expect(getOwnerToken("a")).toBe("token-a");
 		expect(getOwnerToken("b")).toBe("token-b");
+	});
+
+	test("names the list whose access was gained last, even when regained", () => {
+		expect(latestOwnedListId()).toBeUndefined();
+		setOwnerToken("a", "token-a");
+		setOwnerToken("b", "token-b");
+		expect(latestOwnedListId()).toBe("b");
+		setOwnerToken("a", "token-a2");
+		expect(latestOwnedListId()).toBe("a");
 	});
 
 	test("tolerates corrupt storage by reporting no access", () => {

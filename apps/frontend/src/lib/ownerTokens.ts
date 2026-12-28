@@ -78,6 +78,14 @@ export function hasOwnerToken(listId: string): boolean {
 }
 
 /**
+ * The list this browser gained access to last, or undefined if it holds none.
+ * Tokens are stored in the order they were gained.
+ */
+export function latestOwnedListId(): string | undefined {
+	return Object.keys(readTokens()).at(-1);
+}
+
+/**
  * Persist the token a successful claim handed back, granting this browser owner
  * access to the list from now on.
  *
@@ -94,6 +102,8 @@ export function setOwnerToken(listId: string, token: string): void {
 
 	try {
 		const tokens = readTokens();
+		// Drop any earlier entry first, so the newest access is always stored last.
+		delete tokens[listId];
 		tokens[listId] = token;
 		window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tokens));
 	} catch (error) {

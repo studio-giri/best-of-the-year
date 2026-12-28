@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useMessages } from "#/lib/language/commonMessages.ts";
 import { LanguageSwitcher } from "./LanguageSwitcher.tsx";
 
@@ -9,7 +10,7 @@ export function Header() {
 				<LanguageSwitcher />
 			</div>
 			<h1 className="pt-8 px-8 pb-2 text-center text-4xl font-bold text-white uppercase">
-				{messages.siteTitle}
+				<Link to="/">{messages.siteTitle}</Link>
 			</h1>
 		</header>
 	);

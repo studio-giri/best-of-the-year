@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LayoutRouteImport } from './routes/_layout'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
-import { Route as LayoutAboutRouteImport } from './routes/_layout/about'
 import { Route as LayoutRecoverRequestRouteImport } from './routes/_layout/recover/request'
 import { Route as LayoutListClaimRouteImport } from './routes/_layout/list/claim'
 import { Route as LayoutListListIdIndexRouteImport } from './routes/_layout/list/$listId/index'
@@ -25,11 +24,6 @@ const LayoutRoute = LayoutRouteImport.update({
 const LayoutIndexRoute = LayoutIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => LayoutRoute,
-} as any)
-const LayoutAboutRoute = LayoutAboutRouteImport.update({
-  id: '/about',
-  path: '/about',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutRecoverRequestRoute = LayoutRecoverRequestRouteImport.update({
@@ -61,7 +55,6 @@ const LayoutListListIdEditRoute = LayoutListListIdEditRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof LayoutIndexRoute
-  '/about': typeof LayoutAboutRoute
   '/list/claim': typeof LayoutListClaimRoute
   '/recover/request': typeof LayoutRecoverRequestRoute
   '/list/$listId/edit': typeof LayoutListListIdEditRoute
@@ -69,7 +62,6 @@ export interface FileRoutesByFullPath {
   '/list/$listId/': typeof LayoutListListIdIndexRoute
 }
 export interface FileRoutesByTo {
-  '/about': typeof LayoutAboutRoute
   '/': typeof LayoutIndexRoute
   '/list/claim': typeof LayoutListClaimRoute
   '/recover/request': typeof LayoutRecoverRequestRoute
@@ -80,7 +72,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_layout': typeof LayoutRouteWithChildren
-  '/_layout/about': typeof LayoutAboutRoute
   '/_layout/': typeof LayoutIndexRoute
   '/_layout/list/claim': typeof LayoutListClaimRoute
   '/_layout/recover/request': typeof LayoutRecoverRequestRoute
@@ -92,7 +83,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/about'
     | '/list/claim'
     | '/recover/request'
     | '/list/$listId/edit'
@@ -100,7 +90,6 @@ export interface FileRouteTypes {
     | '/list/$listId/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/about'
     | '/'
     | '/list/claim'
     | '/recover/request'
@@ -110,7 +99,6 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_layout'
-    | '/_layout/about'
     | '/_layout/'
     | '/_layout/list/claim'
     | '/_layout/recover/request'
@@ -137,13 +125,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof LayoutIndexRouteImport
-      parentRoute: typeof LayoutRoute
-    }
-    '/_layout/about': {
-      id: '/_layout/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof LayoutAboutRouteImport
       parentRoute: typeof LayoutRoute
     }
     '/_layout/recover/request': {
@@ -185,7 +166,6 @@ declare module '@tanstack/react-router' {
 }
 
 interface LayoutRouteChildren {
-  LayoutAboutRoute: typeof LayoutAboutRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
   LayoutListClaimRoute: typeof LayoutListClaimRoute
   LayoutRecoverRequestRoute: typeof LayoutRecoverRequestRoute
@@ -195,7 +175,6 @@ interface LayoutRouteChildren {
 }
 
 const LayoutRouteChildren: LayoutRouteChildren = {
-  LayoutAboutRoute: LayoutAboutRoute,
   LayoutIndexRoute: LayoutIndexRoute,
   LayoutListClaimRoute: LayoutListClaimRoute,
   LayoutRecoverRequestRoute: LayoutRecoverRequestRoute,

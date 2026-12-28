@@ -11,7 +11,6 @@ Deferred work we intend to revisit.
 ## List editing & management
 
 - Compose a List before claiming it (promised by PRD-001 REQ-1, not built)
-- Add edit list button in view list page
 - Warn before a save replaces an Item another session changed in the meantime
   (the editor currently keeps the typing session's version without saying so)
 - Conflict resolution UI: show both versions of a year and let the person choose

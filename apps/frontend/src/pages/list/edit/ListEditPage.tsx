@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useMessages } from "#/lib/language/commonMessages.ts";
 import { useLocalized } from "#/lib/language/LanguageProvider.tsx";
 import { Subtitle } from "#/ui/Subtitle.tsx";
@@ -20,12 +21,27 @@ interface Props {
 export function ListEditPage({ listId }: Props) {
 	const messages = useLocalized(editMessages);
 	const common = useMessages();
-	const { data, isError } = useListForEdit(listId);
+	const { data, isError, isFetchedAfterMount } = useListForEdit(listId);
+
+	// The form copies the list once, and a save replaces it whole. Starting from an
+	// old cached copy would delete games published since, so wait for a fresh one.
+	const readyToEdit = data !== undefined && isFetchedAfterMount;
 
 	return (
 		<div data-testid="owner-view">
 			<Subtitle>{messages.editingSubtitle}</Subtitle>
-			{data ? (
+			<p className="-mt-4 pb-6 text-center text-white">
+				<Link
+					to="/list/$listId"
+					params={{
+						listId,
+					}}
+					className="underline"
+				>
+					{messages.viewMyList}
+				</Link>
+			</p>
+			{readyToEdit ? (
 				<ListEditForm listId={listId} items={data.items} />
 			) : (
 				<p

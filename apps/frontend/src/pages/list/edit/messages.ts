@@ -19,6 +19,7 @@ export const editMessages = defineMessages({
 		yearFieldLabel: (year: number) => `Best game of ${year}`,
 		save: "Save all",
 		saving: "Saving…",
+		viewMyList: "View my list",
 	},
 	fr: {
 		confirmLeave: (count: number) =>
@@ -38,5 +39,6 @@ export const editMessages = defineMessages({
 		yearFieldLabel: (year: number) => `Meilleur jeu de ${year}`,
 		save: "Tout enregistrer",
 		saving: "Enregistrement…",
+		viewMyList: "Voir ma liste",
 	},
 });

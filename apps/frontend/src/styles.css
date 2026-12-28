@@ -5,8 +5,9 @@
 @theme {
 	--font-sans: "Cronos Pro", ui-serif, serif;
 
-	--color-brand: #785f72;
-	--color-brand-hover: #5f4c5a;
+	--color-brand: #eb9a4c;
+	--color-brand-light: #ffd38f; /* top of the brand gradient */
+	--color-on-brand: #2a1520; /* text on brand */
 	--color-surface: #251d23;
 	--color-muted: #7f8684; /* icons, placeholders, focus outline */
 	--color-line: #3f383f; /* borders / outlines */

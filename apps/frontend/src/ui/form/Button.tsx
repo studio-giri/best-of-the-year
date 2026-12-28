@@ -1,5 +1,6 @@
 import { Loader2 } from "lucide-react";
 import type React from "react";
+import { primaryAction } from "./primaryAction.ts";
 
 export function Button({
 	children,
@@ -11,7 +12,7 @@ export function Button({
 }) {
 	return (
 		<button
-			className="bg-brand enabled:hover:bg-brand-hover rounded-md text-white font-bold h-8 px-3 inline-flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:cursor-default disabled:opacity-60"
+			className={`${primaryAction} enabled:hover:brightness-110 h-8 px-3 inline-flex items-center justify-center gap-2 cursor-pointer disabled:cursor-default disabled:opacity-50 disabled:saturate-50`}
 			disabled={disabled || loading}
 			aria-busy={loading}
 			{...props}

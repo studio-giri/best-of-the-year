@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { useLocalized } from "#/lib/language/LanguageProvider.tsx";
+import { primaryAction } from "#/ui/form/primaryAction.ts";
 import { HorizontalRule } from "#/ui/HorizontalRule.tsx";
 import { homeMessages } from "./messages.ts";
 import { useOwnedListId } from "./useOwnedListId.ts";
 
-const mainActionClass =
-	"bg-brand hover:bg-brand-hover rounded-md px-6 py-3 text-lg font-bold transition-colors";
+// The glow sets the page's one action apart from the background.
+const mainActionClass = `${primaryAction} hover:brightness-110 px-8 py-3 text-xl shadow-[0_0_34px] shadow-brand/40`;
 
 /**
  * What the site is, and the one thing to do next: edit the List this browser

@@ -133,6 +133,30 @@ describe("ListEditPage public view link", () => {
 	});
 });
 
+describe("ListEditPage share link", () => {
+	test("copies the public view's address, not the editor's", async () => {
+		const writeText = vi.fn().mockResolvedValue(undefined);
+		vi.stubGlobal("navigator", {
+			clipboard: {
+				writeText,
+			},
+		});
+		await renderEditor();
+
+		await act(async () => {
+			fireEvent.click(
+				screen.getByRole("button", {
+					name: "Share my list",
+				}),
+			);
+		});
+
+		expect(writeText).toHaveBeenCalledWith(
+			`${window.location.origin}/list/list-1`,
+		);
+	});
+});
+
 describe("ListEditPage opened over a cached list", () => {
 	test("starts from the list as the server holds it now", async () => {
 		// The public view cached the list before another browser added 2012.

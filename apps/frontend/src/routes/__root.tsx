@@ -36,7 +36,7 @@ export const Route = createRootRouteWithContext<{
 				content: "width=device-width, initial-scale=1",
 			},
 			{
-				title: "Best Of The Year",
+				title: "Games of the Year",
 			},
 		],
 		links: [

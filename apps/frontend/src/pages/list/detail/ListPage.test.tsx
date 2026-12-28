@@ -52,6 +52,24 @@ afterEach(() => {
 	window.localStorage.clear();
 });
 
+function shareButton() {
+	return screen.queryByRole("button", {
+		name: "Share my list",
+	});
+}
+
+describe("ListPage share link", () => {
+	test("is offered only when this browser holds edit access", () => {
+		render(page("list-1"));
+		expect(shareButton()).toBeNull();
+		cleanup();
+
+		setOwnerToken("list-1", "stored-token");
+		render(page("list-1"));
+		expect(shareButton()).toBeTruthy();
+	});
+});
+
 describe("ListPage edit link", () => {
 	test("leads to the editor when this browser holds edit access", () => {
 		setOwnerToken("list-1", "stored-token");

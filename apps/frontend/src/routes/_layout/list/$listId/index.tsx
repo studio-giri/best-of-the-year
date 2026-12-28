@@ -5,6 +5,7 @@ import { Schema } from "effect";
 import { listQueryOptions } from "#/lib/api/listQueryOptions.ts";
 import { ListNotFound } from "#/pages/list/detail/ListNotFound.tsx";
 import { ListPage } from "#/pages/list/detail/ListPage.tsx";
+import { listHead } from "#/pages/list/detail/listHead.ts";
 
 export const Route = createFileRoute("/_layout/list/$listId/")({
 	loader: async ({ context, params }) => {
@@ -20,9 +21,12 @@ export const Route = createFileRoute("/_layout/list/$listId/")({
 			});
 		}
 		try {
-			await context.queryClient.ensureQueryData(
+			const list = await context.queryClient.ensureQueryData(
 				listQueryOptions(params.listId),
 			);
+			return {
+				username: list.username,
+			};
 		} catch (error) {
 			if (error instanceof ListNotFoundError) {
 				throw notFound();
@@ -30,6 +34,13 @@ export const Route = createFileRoute("/_layout/list/$listId/")({
 			throw error;
 		}
 	},
+	head: ({ loaderData, match }) =>
+		loaderData
+			? listHead({
+					username: loaderData.username,
+					language: match.context.language,
+				})
+			: {},
 	component: RouteComponent,
 	notFoundComponent: ListNotFound,
 });

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useLocalized } from "#/lib/language/LanguageProvider.tsx";
+import { ShareListLink } from "#/share/ShareListLink.tsx";
 import { Subtitle } from "#/ui/Subtitle.tsx";
 import { List } from "./List.tsx";
 import { detailMessages } from "./messages.ts";
@@ -21,7 +22,7 @@ export function ListPage({ listId }: Props) {
 				{messages.by} {data.username}
 			</Subtitle>
 			{canEdit ? (
-				<p className="-mt-4 pb-6 text-center text-white">
+				<div className="-mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 px-8 pb-6 text-white">
 					<Link
 						to="/list/$listId/edit"
 						params={{
@@ -31,7 +32,8 @@ export function ListPage({ listId }: Props) {
 					>
 						{messages.editMyList}
 					</Link>
-				</p>
+					<ShareListLink listId={listId} />
+				</div>
 			) : null}
 			<List items={data.items} />
 		</div>

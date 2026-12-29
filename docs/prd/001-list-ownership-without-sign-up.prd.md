@@ -2,6 +2,8 @@
 
 > Architecture for how ownership and edit access are realized:
 > [ADR 001 — Account-less edit access via client-side bearer Owner tokens](../adr/001-accountless-owner-tokens.md)
+> How limits are counted:
+> [ADR 004 — Request limits counted in PostgreSQL](../adr/004-request-limits-in-postgres.md)
 > Claude conversation: ab4cb6d3-b39d-4f28-9647-771d1969651b
 
 ## Problem Statement
@@ -43,6 +45,7 @@ concern (see Out of Scope).
 - **Recovery messaging is honest.** The recovery form tells the person plainly whether a List exists for an email; existence is not treated as a secret (lists are public, and creation already reveals "email taken").
 - **Recovery ships in V1.** Because of one-per-email, a lost browser would otherwise lock a person out of their own email permanently; recovery is therefore in the first release, not deferred.
 - **Recovery links expire and are single-use.** A link works once and ages out after 48 hours. Several valid links may be outstanding at once — requesting a new one does not cancel earlier unexpired ones.
+- **Emails and new Lists are limited, never blocked site-wide.** Without email verification, anyone can trigger a recovery email to a registered address, so the number sent is bounded per address and per network. The per-network limits are loose because a campus or a mobile operator can share one IP address. Unusual total volume alerts the site's operator and stops nothing: a global block would let one attacker cut everyone off from recovery.
 - **Low-stakes data.** A List is a fun list; loss or theft is annoying, not damaging. This framing is what makes the relaxed-security behaviors above acceptable.
 
 ## Requirements
@@ -86,6 +89,25 @@ concern (see Out of Scope).
 - REQ-20: Several recovery links may be valid at the same time; requesting a new link does not invalidate earlier unexpired ones.
 - REQ-21: A person who follows a used or expired link is told it no longer works and is directed to request a fresh one.
 
+### Limits on recovery emails and new Lists
+
+| What | Limit | Counted per |
+|---|---|---|
+| Recovery emails sent | 3 per hour | email address |
+| Recovery emails sent | 20 per hour | IP address |
+| Lists created | 100 per hour | IP address |
+
+These are starting values, to adjust once there is real usage.
+
+- REQ-27: Once an address has received its limit of recovery emails, from any network, no other is sent to it; the person is told that links were already sent, to check their inbox and spam, or to try again in an hour.
+- REQ-28: Once a network has requested its limit of recovery emails, no other is sent for it, whatever the address; the person is told there were too many requests from their network and to try again in an hour, without being accused. When the address is at its limit too, the REQ-27 message is shown.
+- REQ-29: Once a network has created its limit of Lists, a claim from it creates nothing and shows the same network message, with what the person typed still in the form.
+- REQ-30: Only emails sent and Lists created count. A request refused for another reason, or an email that could not be sent, never uses up a limit.
+- REQ-31: A limit lifts on its own with time. While it lasts, links already received still work, and reading or editing a List is unaffected.
+- REQ-32: The IP address counted is the real one: an address a request merely claims to have is ignored, unless it comes from a proxy the site is configured to trust.
+- REQ-33: IP addresses are kept only as long as these limits need them.
+- REQ-34: When the recovery emails sent in one day (UTC) pass a configurable threshold, 200 by default, the site's operator is alerted by email, once for that day, and sending continues.
+
 ### Viewing a List
 
 - REQ-22: Anyone can read any List without signing in or holding edit access.
@@ -102,7 +124,7 @@ concern (see Out of Scope).
 - **Email verification** of any kind.
 - **Editing the username or email after a List is claimed.** Both are fixed at claim time in this release; changing them is a later concern.
 - **The contents of a List** — adding, editing, reordering, or removing the games (Items) in it. This PRD establishes ownership and edit access only; what that edit access ultimately unlocks is specified separately.
-- **Abuse protection for recovery requests.** Because there is no verification, anyone can trigger a recovery email to any registered address. Rate-limiting / throttling against that is acknowledged as needed, but deferred.
+- **Captcha**, and limits on editing a List, which sends no email.
 - **Per-device revocation / "reset all tokens for this email"** — the escape hatch for a leaked or shared link. Acknowledged as a likely follow-up, not in this release.
 - **More than one List per person.** Deliberately excluded; scarcity is a feature.
 - **Transferring or merging Lists between emails.**

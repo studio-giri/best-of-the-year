@@ -15,9 +15,11 @@ import { SaveListItemsBody } from "./items/SaveListItemsBody.schema.ts";
 import { YearNotCovered } from "./items/YearNotCovered.error.ts";
 import { List } from "./List.schema.ts";
 import { ListNotFound } from "./ListNotFound.error.ts";
+import { NetworkLimitReached } from "./NetworkLimitReached.error.ts";
 import { ConsumeRecoveryBody } from "./recover/consume/ConsumeRecoveryBody.schema.ts";
 import { ConsumeRecoveryResponse } from "./recover/consume/ConsumeRecoveryResponse.schema.ts";
 import { RecoveryLinkRejected } from "./recover/consume/RecoveryLinkRejected.error.ts";
+import { RecoveryLinksAlreadySent } from "./recover/RecoveryLinksAlreadySent.error.ts";
 import { RecoveryRejected } from "./recover/RecoveryRejected.error.ts";
 import { RequestRecoveryBody } from "./recover/RequestRecoveryBody.schema.ts";
 import { RequestRecoveryResponse } from "./recover/RequestRecoveryResponse.schema.ts";
@@ -70,14 +72,21 @@ export const ListsApi = HttpApiGroup.make(endpoint)
 		HttpApiEndpoint.post("claim", `/${endpoint}`, {
 			payload: ClaimListBody,
 			success: ClaimListResponse,
-			error: HttpApiSchema.status(422)(ClaimRejected),
+			error: [
+				HttpApiSchema.status(422)(ClaimRejected),
+				HttpApiSchema.status(429)(NetworkLimitReached),
+			],
 		}),
 	)
 	.add(
 		HttpApiEndpoint.post("requestRecovery", "/recover/request", {
 			payload: RequestRecoveryBody,
 			success: RequestRecoveryResponse,
-			error: HttpApiSchema.status(422)(RecoveryRejected),
+			error: [
+				HttpApiSchema.status(422)(RecoveryRejected),
+				HttpApiSchema.status(429)(RecoveryLinksAlreadySent),
+				HttpApiSchema.status(429)(NetworkLimitReached),
+			],
 		}),
 	)
 	.add(

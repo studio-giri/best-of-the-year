@@ -1,4 +1,8 @@
 import { renderOwnerLink } from "@boty/emails/index";
+import {
+	type RecoveryVolumeAlertProps,
+	recoveryVolumeAlert,
+} from "@boty/emails/recoveryVolumeAlert";
 import type { Language } from "@boty/shared/language/Language.schema";
 import { Config, Context, Effect, Layer, Option, Redacted } from "effect";
 import type { Transporter } from "nodemailer";
@@ -12,17 +16,22 @@ export interface SendOwnerLinkArgs {
 
 interface MailerShape {
 	readonly sendOwnerLink: (args: SendOwnerLinkArgs) => Effect.Effect<void>;
+	/** Tell the site's operator that a day's recovery emails passed the threshold. */
+	readonly sendRecoveryVolumeAlert: (
+		args: RecoveryVolumeAlertProps,
+	) => Effect.Effect<void>;
 }
 
 /**
- * Build the Mailer service around a ready nodemailer transport and a From
- * address. Factored out of `Live` so a test can drive the exact same render +
- * send path through an in-memory transport (`jsonTransport`) — no socket, no
- * config — see Mailer.test.ts.
+ * Build the Mailer service around a ready nodemailer transport, a From address
+ * and the operator's address. Factored out of `Live` so a test can drive the
+ * exact same render + send path through an in-memory transport
+ * (`jsonTransport`) — no socket, no config — see Mailer.test.ts.
  */
 export function makeMailer(
 	transporter: Transporter,
 	from: string,
+	operatorEmail: string,
 ): MailerShape {
 	return {
 		sendOwnerLink: ({ to, url, language }) =>
@@ -49,6 +58,14 @@ export function makeMailer(
 					}),
 				).pipe(Effect.orDie);
 			}),
+		sendRecoveryVolumeAlert: (args) =>
+			Effect.tryPromise(() =>
+				transporter.sendMail({
+					from,
+					to: operatorEmail,
+					...recoveryVolumeAlert(args),
+				}),
+			).pipe(Effect.orDie),
 	};
 }
 
@@ -71,6 +88,7 @@ export class Mailer extends Context.Service<Mailer, MailerShape>()("Mailer") {
 			const host = yield* Config.String("SMTP_HOST");
 			const port = yield* Config.Number("SMTP_PORT");
 			const from = yield* Config.String("MAIL_FROM");
+			const operatorEmail = yield* Config.NonEmptyString("OPERATOR_EMAIL");
 
 			// Auth is optional: Mailpit accepts unauthenticated SMTP, so only attach
 			// credentials when both are configured. Redacted so they never log.
@@ -92,7 +110,7 @@ export class Mailer extends Context.Service<Mailer, MailerShape>()("Mailer") {
 				auth,
 			});
 
-			return makeMailer(transporter, from);
+			return makeMailer(transporter, from, operatorEmail);
 		}),
 	);
 }

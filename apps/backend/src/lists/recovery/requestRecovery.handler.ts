@@ -1,4 +1,6 @@
 import { validateEmail } from "@boty/shared/api/lists/claim/claimRules";
+import { NetworkLimitReached } from "@boty/shared/api/lists/NetworkLimitReached.error";
+import { RecoveryLinksAlreadySent } from "@boty/shared/api/lists/recover/RecoveryLinksAlreadySent.error";
 import { RecoveryRejected } from "@boty/shared/api/lists/recover/RecoveryRejected.error";
 import type { RequestRecoveryBody } from "@boty/shared/api/lists/recover/RequestRecoveryBody.schema";
 import type { RequestRecoveryResponse } from "@boty/shared/api/lists/recover/RequestRecoveryResponse.schema";
@@ -7,8 +9,11 @@ import { Effect } from "effect";
 import { PgDrizzle } from "../../db/PgDrizzle.ts";
 import { listsTable } from "../../db/schema/lists.table.ts";
 import { Env } from "../../env.ts";
+import { releaseLimitSlots } from "../../limits/releaseLimitSlots.ts";
+import { takeLimitSlot } from "../../limits/takeLimitSlot.ts";
 import { Mailer } from "../../mailer/Mailer.ts";
 import { coerceLanguage } from "./coerceLanguage.ts";
+import { countRecoveryEmail } from "./countRecoveryEmail.ts";
 import { issueRecoveryToken } from "./recoveryToken.service.ts";
 
 /**
@@ -17,12 +22,16 @@ import { issueRecoveryToken } from "./recoveryToken.service.ts";
  * link and emails it; a miss is refused as `email_unknown` — a mistyped address
  * the person corrects in place. The response never echoes the submitted email
  * nor the raw token.
+ *
+ * The emails sent to one address, and those requested from one `network`, are
+ * limited (ADR-004).
  */
 export function requestRecovery(
 	body: RequestRecoveryBody,
+	network: string,
 ): Effect.Effect<
 	RequestRecoveryResponse,
-	RecoveryRejected,
+	RecoveryRejected | RecoveryLinksAlreadySent | NetworkLimitReached,
 	PgDrizzle | Env | Mailer
 > {
 	return Effect.gen(function* () {
@@ -63,26 +72,69 @@ export function requestRecovery(
 			);
 		}
 
-		// Issue a fresh single-use link (stored hashed) and email the raw token in
-		// an absolute URL built from the configured frontend origin.
-		const rawToken = yield* issueRecoveryToken(list.id);
-		const env = yield* Env;
-		const url = `${env.appBaseUrl}/recover/consume/${rawToken}`;
-
 		// The email follows the reader's current Language, carried in the request
 		// body and coerced with an English fallback.
 		const language = coerceLanguage(body.language);
 
-		// Send the email
+		// Issue a fresh single-use link (stored hashed) and email the raw token in
+		// an absolute URL built from the configured frontend origin.
+		const env = yield* Env;
 		const mailer = yield* Mailer;
-		yield* mailer.sendOwnerLink({
-			to: trimmedEmail,
-			url,
-			language,
+		const sendLink = Effect.gen(function* () {
+			const rawToken = yield* issueRecoveryToken(list.id);
+			yield* mailer.sendOwnerLink({
+				to: trimmedEmail,
+				url: `${env.appBaseUrl}/recover/consume/${rawToken}`,
+				language,
+			});
 		});
+
+		// Take the slots before sending, so parallel requests cannot pass a limit, and
+		// give them back if the send fails. Uninterruptible: hanging up mid-send must
+		// not give back the slots of an email that still goes out.
+		yield* Effect.gen(function* () {
+			const slotIds = yield* takeRecoverySlots(list.id, network);
+			yield* sendLink.pipe(Effect.onError(() => releaseLimitSlots(slotIds)));
+			yield* countRecoveryEmail;
+		}).pipe(Effect.uninterruptible);
 
 		return {
 			outcome: "sent",
 		};
+	});
+}
+
+/**
+ * Take a slot for the address, then one for the network, or neither. The address
+ * comes first because its message is the more useful one when both limits are reached.
+ */
+function takeRecoverySlots(listId: string, network: string) {
+	return Effect.gen(function* () {
+		const db = yield* PgDrizzle;
+		return yield* db
+			.transaction((tx) =>
+				Effect.all([
+					// An email backs one list, so the list's id stands for the address
+					// however it was typed, and the address is not stored again.
+					takeLimitSlot(tx, {
+						limitName: "recovery_emails_per_address",
+						subject: listId,
+					}),
+					takeLimitSlot(tx, {
+						limitName: "recovery_emails_per_network",
+						subject: network,
+					}),
+				]),
+			)
+			.pipe(
+				Effect.catchTag("SqlError", Effect.die),
+				Effect.catchTag("LimitReached", ({ limitName }) =>
+					Effect.fail(
+						limitName === "recovery_emails_per_address"
+							? new RecoveryLinksAlreadySent()
+							: new NetworkLimitReached(),
+					),
+				),
+			);
 	});
 }

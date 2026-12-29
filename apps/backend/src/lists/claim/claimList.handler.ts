@@ -4,6 +4,7 @@ import {
 	validateEmail,
 	validateUsername,
 } from "@boty/shared/api/lists/claim/claimRules";
+import { NetworkLimitReached } from "@boty/shared/api/lists/NetworkLimitReached.error";
 import { sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { isUniqueViolation } from "../../db/helpers/isUniqueViolation.ts";
@@ -13,13 +14,15 @@ import {
 	LISTS_USERNAME_UNIQUE_INDEX,
 	listsTable,
 } from "../../db/schema/lists.table.ts";
+import { takeLimitSlot } from "../../limits/takeLimitSlot.ts";
 import { mintOwnerToken } from "../ownerToken.service.ts";
 
 /**
  * Claim a list: validate the input, persist the list and a fresh Owner token,
- * and return the owner credentials.
+ * and return the owner credentials. `network` is where the request comes from,
+ * for the limit on lists created.
  */
-export function claimList(body: ClaimListBody) {
+export function claimList(body: ClaimListBody, network: string) {
 	return Effect.gen(function* () {
 		// Validate email
 		const trimmedEmail = body.email.trim();
@@ -43,7 +46,10 @@ export function claimList(body: ClaimListBody) {
 			);
 		}
 
-		// Insert the list. The functional unique indexes on lower(trim(username))
+		// Insert the list and count it toward the network's limit, in one transaction
+		// so that a refused claim is not counted.
+		//
+		// The functional unique indexes on lower(trim(username))
 		// and lower(trim(email)) are the authoritative duplicate guards: a violation
 		// of one of THOSE indexes is the race-free signal that the name/email is taken
 		// (never a server error). Any other DB failure is a genuine defect and dies
@@ -59,16 +65,29 @@ export function claimList(body: ClaimListBody) {
 		// username-collision branch, never on the happy or pure-email-duplicate path.
 		const db = yield* PgDrizzle;
 		const insertedRows = yield* db
-			.insert(listsTable)
-			.values({
-				username: trimmedUsername,
-				email: trimmedEmail,
-			})
-			.returning({
-				id: listsTable.id,
-				username: listsTable.username,
-			})
+			.transaction((tx) =>
+				Effect.gen(function* () {
+					yield* takeLimitSlot(tx, {
+						limitName: "lists_created_per_network",
+						subject: network,
+					});
+					return yield* tx
+						.insert(listsTable)
+						.values({
+							username: trimmedUsername,
+							email: trimmedEmail,
+						})
+						.returning({
+							id: listsTable.id,
+							username: listsTable.username,
+						});
+				}),
+			)
 			.pipe(
+				Effect.catchTag("SqlError", Effect.die),
+				Effect.catchTag("LimitReached", () =>
+					Effect.fail(new NetworkLimitReached()),
+				),
 				Effect.catchTag("EffectDrizzleQueryError", (error) => {
 					if (isUniqueViolation(error, LISTS_EMAIL_UNIQUE_INDEX)) {
 						return Effect.fail(

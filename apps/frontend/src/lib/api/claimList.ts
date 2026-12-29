@@ -6,8 +6,8 @@ import { client } from "./client.ts";
 /**
  * Claim a List and answer with its id and Owner token.
  *
- * A `ClaimRejected` 422 rejects the promise, so a refusal reaches the caller as
- * a failed mutation carrying the reason code.
+ * A `ClaimRejected` 422 or a `NetworkLimitReached` 429 rejects the promise, so a
+ * refusal reaches the caller as a failed mutation carrying the reason.
  */
 export function claimList(input: ClaimListBody): Promise<ClaimListResponse> {
 	return Effect.runPromise(

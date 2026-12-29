@@ -4,7 +4,6 @@ Deferred work we intend to revisit.
 
 ## Auth & account recovery
 
-- Recovery-abuse protection (rate limiting / throttling)
 - Per-device revocation ("reset all tokens for this email")
 - Editing username or email after a List is claimed
 

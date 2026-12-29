@@ -1,4 +1,6 @@
 import { validateEmail } from "@boty/shared/api/lists/claim/claimRules";
+import { NetworkLimitReached } from "@boty/shared/api/lists/NetworkLimitReached.error";
+import { RecoveryLinksAlreadySent } from "@boty/shared/api/lists/recover/RecoveryLinksAlreadySent.error";
 import { RecoveryRejected } from "@boty/shared/api/lists/recover/RecoveryRejected.error";
 import { useForm } from "@tanstack/react-form";
 import { Schema } from "effect";
@@ -46,6 +48,16 @@ export function RequestRecovery() {
 				// map its code to the inline message the field would show.
 				if (Schema.is(RecoveryRejected)(error)) {
 					setServerError(messages.rejections[error.code]);
+					return;
+				}
+				// A limit was reached: the address already has its links, or too many
+				// requests came from this network.
+				if (Schema.is(RecoveryLinksAlreadySent)(error)) {
+					setServerError(messages.linksAlreadySent);
+					return;
+				}
+				if (Schema.is(NetworkLimitReached)(error)) {
+					setServerError(messages.networkLimitReached);
 					return;
 				}
 				// Anything else (network blip, 5xx) is transient: show a generic

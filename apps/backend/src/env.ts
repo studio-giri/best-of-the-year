@@ -14,7 +14,7 @@ export class Env extends Context.Service<Env, EnvShape>()("Env") {
 			 * be logged or inspected; reaching it requires an explicit (greppable)
 			 * Redacted.value call.
 			 */
-			const databaseUrl = yield* Config.redacted("DATABASE_URL");
+			const databaseUrl = yield* Config.Redacted("DATABASE_URL");
 
 			/**
 			 * Fail fast on malformed URLs at startup, without storing — or echoing
@@ -30,7 +30,7 @@ export class Env extends Context.Service<Env, EnvShape>()("Env") {
 			 * (not redacted): it is a public URL, never a secret, and it is embedded
 			 * verbatim into user-facing links.
 			 */
-			const appBaseUrl = yield* Config.string("APP_BASE_URL");
+			const appBaseUrl = yield* Config.String("APP_BASE_URL");
 
 			return {
 				databaseUrl,

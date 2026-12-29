@@ -7,7 +7,7 @@ import { Schema } from "effect";
  * Served as HTTP 422: the request is well-formed, and no retry of it can be
  * accepted, since the span is not negotiable.
  */
-export class YearNotCovered extends Schema.TaggedErrorClass<YearNotCovered>()(
+export class YearNotCovered extends Schema.TaggedError<YearNotCovered>()(
 	"YearNotCovered",
 	{
 		year: Schema.Number,

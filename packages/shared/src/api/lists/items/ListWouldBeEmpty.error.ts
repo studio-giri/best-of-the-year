@@ -8,7 +8,7 @@ import { Schema } from "effect";
  * Served as HTTP 422: the request is well-formed, and no retry of it can be
  * accepted until it names a game.
  */
-export class ListWouldBeEmpty extends Schema.TaggedErrorClass<ListWouldBeEmpty>()(
+export class ListWouldBeEmpty extends Schema.TaggedError<ListWouldBeEmpty>()(
 	"ListWouldBeEmpty",
 	{},
 ) {}

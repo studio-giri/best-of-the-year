@@ -1,5 +1,5 @@
 import { Api } from "@boty/shared/api/Api";
-import { HttpApiBuilder } from "effect/unstable/httpapi";
+import { HttpApiBuilder } from "effect/http-api";
 import { claimList } from "./claim/claimList.handler.ts";
 import { findListById } from "./find/findListById.handler.ts";
 import { saveListItems } from "./items/saveListItems.handler.ts";

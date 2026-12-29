@@ -6,7 +6,7 @@ import { ClaimRejectionCode } from "./ClaimRejectionCode.schema.ts";
  * the client renders the human message. Served as HTTP 422 (the input is
  * well-formed JSON but semantically unprocessable).
  */
-export class ClaimRejected extends Schema.TaggedErrorClass<ClaimRejected>()(
+export class ClaimRejected extends Schema.TaggedError<ClaimRejected>()(
 	"ClaimRejected",
 	{
 		code: ClaimRejectionCode,

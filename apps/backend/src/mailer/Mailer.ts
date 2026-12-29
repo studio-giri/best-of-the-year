@@ -68,14 +68,14 @@ export class Mailer extends Context.Service<Mailer, MailerShape>()("Mailer") {
 	static readonly Live = Layer.effect(
 		Mailer,
 		Effect.gen(function* () {
-			const host = yield* Config.string("SMTP_HOST");
-			const port = yield* Config.number("SMTP_PORT");
-			const from = yield* Config.string("MAIL_FROM");
+			const host = yield* Config.String("SMTP_HOST");
+			const port = yield* Config.Number("SMTP_PORT");
+			const from = yield* Config.String("MAIL_FROM");
 
 			// Auth is optional: Mailpit accepts unauthenticated SMTP, so only attach
 			// credentials when both are configured. Redacted so they never log.
-			const user = yield* Config.option(Config.redacted("SMTP_USER"));
-			const pass = yield* Config.option(Config.redacted("SMTP_PASS"));
+			const user = yield* Config.option(Config.Redacted("SMTP_USER"));
+			const pass = yield* Config.option(Config.Redacted("SMTP_PASS"));
 			const auth =
 				Option.isSome(user) && Option.isSome(pass)
 					? {

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Effect, Layer, Redacted } from "effect";
-import { HttpRouter, HttpServer } from "effect/unstable/http";
+import { HttpRouter, HttpServer } from "effect/http";
 import { Pool } from "pg";
 import { makePgClientLayer } from "../../src/db/PgClient.ts";
 import { type PgDrizzle, PgDrizzleLive } from "../../src/db/PgDrizzle.ts";

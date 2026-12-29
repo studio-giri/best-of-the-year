@@ -4,7 +4,7 @@ import {
 	HttpApiGroup,
 	HttpApiSchema,
 	OpenApi,
-} from "effect/unstable/httpapi";
+} from "effect/http-api";
 import { Uuid } from "../primitives/Uuid.schema.ts";
 import { ClaimListBody } from "./claim/ClaimListBody.schema.ts";
 import { ClaimListResponse } from "./claim/ClaimListResponse.schema.ts";

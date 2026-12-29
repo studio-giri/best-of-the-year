@@ -1,8 +1,8 @@
 import { Api } from "@boty/shared/api/Api";
 import { BunHttpServer } from "@effect/platform-bun";
 import { Config, Layer } from "effect";
-import { HttpRouter, HttpServer } from "effect/unstable/http";
-import { HttpApiSwagger } from "effect/unstable/httpapi";
+import { HttpRouter, HttpServer } from "effect/http";
+import { HttpApiSwagger } from "effect/http-api";
 import { PgClientLive } from "./db/PgClient.ts";
 import { PgDrizzleLive } from "./db/PgDrizzle.ts";
 import { Env } from "./env.ts";
@@ -41,7 +41,7 @@ export const Server = HttpRouter.serve(AppLive).pipe(
 	Layer.provide(
 		BunHttpServer.layerConfig({
 			// Listen port is declared and overridable via PORT (default 3000)
-			port: Config.withDefault(Config.number("PORT"), 3000),
+			port: Config.withDefault(Config.Number("PORT"), 3000),
 		}),
 	),
 );

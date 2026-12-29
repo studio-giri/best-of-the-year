@@ -1,7 +1,7 @@
 import { Api } from "@boty/shared/api/Api";
 import { Effect } from "effect";
-import { FetchHttpClient } from "effect/unstable/http";
-import { HttpApiClient } from "effect/unstable/httpapi";
+import { FetchHttpClient } from "effect/http";
+import { HttpApiClient } from "effect/http-api";
 
 /**
  * Typed HTTP client derived from the shared API spec — paths, params,

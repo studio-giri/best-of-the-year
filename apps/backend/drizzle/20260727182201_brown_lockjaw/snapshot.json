@@ -1,36 +1,228 @@
 {
-	"version": "8",
+	"type": "base",
+	"version": "10",
 	"dialect": "postgres",
 	"id": "b425ad92-9de0-4c50-8b76-76256f50c179",
 	"prevIds": [
 		"00000000-0000-0000-0000-000000000000"
 	],
+	"footprints": [
+		{
+			"statementType": "create_table",
+			"statementTarget": [
+				"table",
+				"public",
+				"list_items"
+			],
+			"writes": [
+				"s|tbl|public.list_items",
+				"n|tbl|public.list_items",
+				"e|tbl|public.list_items",
+				"n|rel|public.list_items",
+				"n|type|public.list_items",
+				"n|rel|public.list_items_pkey",
+				"n|rel|public.list_items_list_id_year_unique"
+			],
+			"reads": [
+				"n|sch|public"
+			]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": [
+				"table",
+				"public",
+				"lists"
+			],
+			"writes": [
+				"s|tbl|public.lists",
+				"n|tbl|public.lists",
+				"e|tbl|public.lists",
+				"n|rel|public.lists",
+				"n|type|public.lists",
+				"n|rel|public.lists_pkey"
+			],
+			"reads": [
+				"n|sch|public"
+			]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": [
+				"table",
+				"public",
+				"owner_tokens"
+			],
+			"writes": [
+				"s|tbl|public.owner_tokens",
+				"n|tbl|public.owner_tokens",
+				"e|tbl|public.owner_tokens",
+				"n|rel|public.owner_tokens",
+				"n|type|public.owner_tokens",
+				"n|rel|public.owner_tokens_pkey",
+				"n|rel|public.owner_tokens_token_hash_key"
+			],
+			"reads": [
+				"n|sch|public"
+			]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": [
+				"table",
+				"public",
+				"recovery_tokens"
+			],
+			"writes": [
+				"s|tbl|public.recovery_tokens",
+				"n|tbl|public.recovery_tokens",
+				"e|tbl|public.recovery_tokens",
+				"n|rel|public.recovery_tokens",
+				"n|type|public.recovery_tokens",
+				"n|rel|public.recovery_tokens_pkey",
+				"n|rel|public.recovery_tokens_token_hash_key"
+			],
+			"reads": [
+				"n|sch|public"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"lists",
+				"lists_username_lower_trim_unique"
+			],
+			"writes": [
+				"s|idx|public.lists_username_lower_trim_unique",
+				"n|idx|public.lists_username_lower_trim_unique",
+				"e|idx|public.lists_username_lower_trim_unique",
+				"n|rel|public.lists_username_lower_trim_unique"
+			],
+			"reads": [
+				"n|tbl|public.lists",
+				"n|sch|public"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"lists",
+				"lists_email_lower_trim_unique"
+			],
+			"writes": [
+				"s|idx|public.lists_email_lower_trim_unique",
+				"n|idx|public.lists_email_lower_trim_unique",
+				"e|idx|public.lists_email_lower_trim_unique",
+				"n|rel|public.lists_email_lower_trim_unique"
+			],
+			"reads": [
+				"n|tbl|public.lists",
+				"n|sch|public"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": [
+				"table",
+				"public",
+				"list_items"
+			],
+			"writes": [
+				"s|fk|public.list_items.list_items_list_id_lists_id_fkey",
+				"n|fk|public.list_items.list_items_list_id_lists_id_fkey",
+				"e|fk|public.list_items.list_items_list_id_lists_id_fkey",
+				"n|con|public.list_items.list_items_list_id_lists_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.list_items",
+				"n|sch|public",
+				"n|tbl|public.lists",
+				"n|sch|public",
+				"n|col|public.list_items.list_id",
+				"n|col|public.lists.id",
+				"e|uniqueness|public.lists.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": [
+				"table",
+				"public",
+				"owner_tokens"
+			],
+			"writes": [
+				"s|fk|public.owner_tokens.owner_tokens_list_id_lists_id_fkey",
+				"n|fk|public.owner_tokens.owner_tokens_list_id_lists_id_fkey",
+				"e|fk|public.owner_tokens.owner_tokens_list_id_lists_id_fkey",
+				"n|con|public.owner_tokens.owner_tokens_list_id_lists_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.owner_tokens",
+				"n|sch|public",
+				"n|tbl|public.lists",
+				"n|sch|public",
+				"n|col|public.owner_tokens.list_id",
+				"n|col|public.lists.id",
+				"e|uniqueness|public.lists.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": [
+				"table",
+				"public",
+				"recovery_tokens"
+			],
+			"writes": [
+				"s|fk|public.recovery_tokens.recovery_tokens_list_id_lists_id_fkey",
+				"n|fk|public.recovery_tokens.recovery_tokens_list_id_lists_id_fkey",
+				"e|fk|public.recovery_tokens.recovery_tokens_list_id_lists_id_fkey",
+				"n|con|public.recovery_tokens.recovery_tokens_list_id_lists_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.recovery_tokens",
+				"n|sch|public",
+				"n|tbl|public.lists",
+				"n|sch|public",
+				"n|col|public.recovery_tokens.list_id",
+				"n|col|public.lists.id",
+				"e|uniqueness|public.lists.id"
+			]
+		}
+	],
 	"ddl": [
 		{
-			"isRlsEnabled": false,
+			"schema": "public",
 			"name": "list_items",
-			"entityType": "tables",
-			"schema": "public"
+			"isRlsEnabled": false,
+			"entityType": "tables"
 		},
 		{
-			"isRlsEnabled": false,
+			"schema": "public",
 			"name": "lists",
-			"entityType": "tables",
-			"schema": "public"
+			"isRlsEnabled": false,
+			"entityType": "tables"
 		},
 		{
-			"isRlsEnabled": false,
+			"schema": "public",
 			"name": "owner_tokens",
-			"entityType": "tables",
-			"schema": "public"
-		},
-		{
 			"isRlsEnabled": false,
-			"name": "recovery_tokens",
-			"entityType": "tables",
-			"schema": "public"
+			"entityType": "tables"
 		},
 		{
+			"schema": "public",
+			"name": "recovery_tokens",
+			"isRlsEnabled": false,
+			"entityType": "tables"
+		},
+		{
+			"schema": "public",
+			"table": "list_items",
+			"name": "id",
 			"type": "uuid",
 			"typeSchema": null,
 			"notNull": true,
@@ -38,12 +230,12 @@
 			"default": "uuidv7()",
 			"generated": null,
 			"identity": null,
-			"name": "id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "list_items"
+			"entityType": "columns"
 		},
 		{
+			"schema": "public",
+			"table": "list_items",
+			"name": "list_id",
 			"type": "uuid",
 			"typeSchema": null,
 			"notNull": true,
@@ -51,12 +243,12 @@
 			"default": null,
 			"generated": null,
 			"identity": null,
-			"name": "list_id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "list_items"
+			"entityType": "columns"
 		},
 		{
+			"schema": "public",
+			"table": "list_items",
+			"name": "year",
 			"type": "integer",
 			"typeSchema": null,
 			"notNull": true,
@@ -64,12 +256,12 @@
 			"default": null,
 			"generated": null,
 			"identity": null,
-			"name": "year",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "list_items"
+			"entityType": "columns"
 		},
 		{
+			"schema": "public",
+			"table": "list_items",
+			"name": "name",
 			"type": "varchar(255)",
 			"typeSchema": null,
 			"notNull": true,
@@ -77,25 +269,12 @@
 			"default": null,
 			"generated": null,
 			"identity": null,
-			"name": "name",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "list_items"
+			"entityType": "columns"
 		},
 		{
-			"type": "timestamp(3)",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": "now()",
-			"generated": null,
-			"identity": null,
+			"schema": "public",
+			"table": "list_items",
 			"name": "created_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "list_items"
-		},
-		{
 			"type": "timestamp(3)",
 			"typeSchema": null,
 			"notNull": true,
@@ -103,12 +282,25 @@
 			"default": "now()",
 			"generated": null,
 			"identity": null,
-			"name": "updated_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "list_items"
+			"entityType": "columns"
 		},
 		{
+			"schema": "public",
+			"table": "list_items",
+			"name": "updated_at",
+			"type": "timestamp(3)",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "lists",
+			"name": "id",
 			"type": "uuid",
 			"typeSchema": null,
 			"notNull": true,
@@ -116,12 +308,12 @@
 			"default": "uuidv7()",
 			"generated": null,
 			"identity": null,
-			"name": "id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "lists"
+			"entityType": "columns"
 		},
 		{
+			"schema": "public",
+			"table": "lists",
+			"name": "username",
 			"type": "varchar(30)",
 			"typeSchema": null,
 			"notNull": true,
@@ -129,12 +321,12 @@
 			"default": null,
 			"generated": null,
 			"identity": null,
-			"name": "username",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "lists"
+			"entityType": "columns"
 		},
 		{
+			"schema": "public",
+			"table": "lists",
+			"name": "email",
 			"type": "varchar(254)",
 			"typeSchema": null,
 			"notNull": true,
@@ -142,25 +334,12 @@
 			"default": null,
 			"generated": null,
 			"identity": null,
-			"name": "email",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "lists"
+			"entityType": "columns"
 		},
 		{
-			"type": "timestamp(3)",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": "now()",
-			"generated": null,
-			"identity": null,
+			"schema": "public",
+			"table": "lists",
 			"name": "created_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "lists"
-		},
-		{
 			"type": "timestamp(3)",
 			"typeSchema": null,
 			"notNull": true,
@@ -168,51 +347,12 @@
 			"default": "now()",
 			"generated": null,
 			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "lists",
 			"name": "updated_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "lists"
-		},
-		{
-			"type": "uuid",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": "uuidv7()",
-			"generated": null,
-			"identity": null,
-			"name": "id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "owner_tokens"
-		},
-		{
-			"type": "uuid",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "list_id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "owner_tokens"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "token_hash",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "owner_tokens"
-		},
-		{
 			"type": "timestamp(3)",
 			"typeSchema": null,
 			"notNull": true,
@@ -220,12 +360,12 @@
 			"default": "now()",
 			"generated": null,
 			"identity": null,
-			"name": "created_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "owner_tokens"
+			"entityType": "columns"
 		},
 		{
+			"schema": "public",
+			"table": "owner_tokens",
+			"name": "id",
 			"type": "uuid",
 			"typeSchema": null,
 			"notNull": true,
@@ -233,12 +373,12 @@
 			"default": "uuidv7()",
 			"generated": null,
 			"identity": null,
-			"name": "id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "recovery_tokens"
+			"entityType": "columns"
 		},
 		{
+			"schema": "public",
+			"table": "owner_tokens",
+			"name": "list_id",
 			"type": "uuid",
 			"typeSchema": null,
 			"notNull": true,
@@ -246,12 +386,12 @@
 			"default": null,
 			"generated": null,
 			"identity": null,
-			"name": "list_id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "recovery_tokens"
+			"entityType": "columns"
 		},
 		{
+			"schema": "public",
+			"table": "owner_tokens",
+			"name": "token_hash",
 			"type": "text",
 			"typeSchema": null,
 			"notNull": true,
@@ -259,12 +399,64 @@
 			"default": null,
 			"generated": null,
 			"identity": null,
-			"name": "token_hash",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "recovery_tokens"
+			"entityType": "columns"
 		},
 		{
+			"schema": "public",
+			"table": "owner_tokens",
+			"name": "created_at",
+			"type": "timestamp(3)",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "recovery_tokens",
+			"name": "id",
+			"type": "uuid",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "uuidv7()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "recovery_tokens",
+			"name": "list_id",
+			"type": "uuid",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "recovery_tokens",
+			"name": "token_hash",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "recovery_tokens",
+			"name": "expires_at",
 			"type": "timestamp(3)",
 			"typeSchema": null,
 			"notNull": true,
@@ -272,12 +464,12 @@
 			"default": null,
 			"generated": null,
 			"identity": null,
-			"name": "expires_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "recovery_tokens"
+			"entityType": "columns"
 		},
 		{
+			"schema": "public",
+			"table": "recovery_tokens",
+			"name": "consumed_at",
 			"type": "timestamp(3)",
 			"typeSchema": null,
 			"notNull": false,
@@ -285,12 +477,12 @@
 			"default": null,
 			"generated": null,
 			"identity": null,
-			"name": "consumed_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "recovery_tokens"
+			"entityType": "columns"
 		},
 		{
+			"schema": "public",
+			"table": "recovery_tokens",
+			"name": "created_at",
 			"type": "timestamp(3)",
 			"typeSchema": null,
 			"notNull": true,
@@ -298,12 +490,12 @@
 			"default": "now()",
 			"generated": null,
 			"identity": null,
-			"name": "created_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "recovery_tokens"
+			"entityType": "columns"
 		},
 		{
+			"schema": "public",
+			"table": "lists",
+			"name": "lists_username_lower_trim_unique",
 			"nameExplicit": true,
 			"columns": [
 				{
@@ -318,13 +510,12 @@
 			"where": null,
 			"with": "",
 			"method": "btree",
-			"concurrently": false,
-			"name": "lists_username_lower_trim_unique",
-			"entityType": "indexes",
-			"schema": "public",
-			"table": "lists"
+			"entityType": "indexes"
 		},
 		{
+			"schema": "public",
+			"table": "lists",
+			"name": "lists_email_lower_trim_unique",
 			"nameExplicit": true,
 			"columns": [
 				{
@@ -339,137 +530,132 @@
 			"where": null,
 			"with": "",
 			"method": "btree",
-			"concurrently": false,
-			"name": "lists_email_lower_trim_unique",
-			"entityType": "indexes",
-			"schema": "public",
-			"table": "lists"
+			"entityType": "indexes"
 		},
 		{
-			"nameExplicit": false,
-			"columns": [
-				"list_id"
-			],
-			"schemaTo": "public",
-			"tableTo": "lists",
-			"columnsTo": [
-				"id"
-			],
-			"onUpdate": "NO ACTION",
-			"onDelete": "CASCADE",
-			"name": "list_items_list_id_lists_id_fkey",
-			"entityType": "fks",
-			"schema": "public",
-			"table": "list_items"
-		},
-		{
-			"nameExplicit": false,
-			"columns": [
-				"list_id"
-			],
-			"schemaTo": "public",
-			"tableTo": "lists",
-			"columnsTo": [
-				"id"
-			],
-			"onUpdate": "NO ACTION",
-			"onDelete": "CASCADE",
-			"name": "owner_tokens_list_id_lists_id_fkey",
-			"entityType": "fks",
-			"schema": "public",
-			"table": "owner_tokens"
-		},
-		{
-			"nameExplicit": false,
-			"columns": [
-				"list_id"
-			],
-			"schemaTo": "public",
-			"tableTo": "lists",
-			"columnsTo": [
-				"id"
-			],
-			"onUpdate": "NO ACTION",
-			"onDelete": "CASCADE",
-			"name": "recovery_tokens_list_id_lists_id_fkey",
-			"entityType": "fks",
-			"schema": "public",
-			"table": "recovery_tokens"
-		},
-		{
-			"columns": [
-				"id"
-			],
-			"nameExplicit": false,
-			"name": "list_items_pkey",
 			"schema": "public",
 			"table": "list_items",
-			"entityType": "pks"
-		},
-		{
+			"name": "list_items_list_id_lists_id_fkey",
+			"nameExplicit": false,
 			"columns": [
+				"list_id"
+			],
+			"schemaTo": "public",
+			"tableTo": "lists",
+			"columnsTo": [
 				"id"
 			],
-			"nameExplicit": false,
-			"name": "lists_pkey",
-			"schema": "public",
-			"table": "lists",
-			"entityType": "pks"
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
 		},
 		{
-			"columns": [
-				"id"
-			],
-			"nameExplicit": false,
-			"name": "owner_tokens_pkey",
 			"schema": "public",
 			"table": "owner_tokens",
-			"entityType": "pks"
+			"name": "owner_tokens_list_id_lists_id_fkey",
+			"nameExplicit": false,
+			"columns": [
+				"list_id"
+			],
+			"schemaTo": "public",
+			"tableTo": "lists",
+			"columnsTo": [
+				"id"
+			],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
 		},
 		{
+			"schema": "public",
+			"table": "recovery_tokens",
+			"name": "recovery_tokens_list_id_lists_id_fkey",
+			"nameExplicit": false,
+			"columns": [
+				"list_id"
+			],
+			"schemaTo": "public",
+			"tableTo": "lists",
+			"columnsTo": [
+				"id"
+			],
+			"onUpdate": "NO ACTION",
+			"onDelete": "CASCADE",
+			"entityType": "fks"
+		},
+		{
+			"schema": "public",
+			"table": "list_items",
+			"name": "list_items_pkey",
 			"columns": [
 				"id"
 			],
 			"nameExplicit": false,
-			"name": "recovery_tokens_pkey",
-			"schema": "public",
-			"table": "recovery_tokens",
 			"entityType": "pks"
 		},
 		{
+			"schema": "public",
+			"table": "lists",
+			"name": "lists_pkey",
+			"columns": [
+				"id"
+			],
+			"nameExplicit": false,
+			"entityType": "pks"
+		},
+		{
+			"schema": "public",
+			"table": "owner_tokens",
+			"name": "owner_tokens_pkey",
+			"columns": [
+				"id"
+			],
+			"nameExplicit": false,
+			"entityType": "pks"
+		},
+		{
+			"schema": "public",
+			"table": "recovery_tokens",
+			"name": "recovery_tokens_pkey",
+			"columns": [
+				"id"
+			],
+			"nameExplicit": false,
+			"entityType": "pks"
+		},
+		{
+			"schema": "public",
+			"table": "list_items",
+			"name": "list_items_list_id_year_unique",
 			"nameExplicit": false,
 			"columns": [
 				"list_id",
 				"year"
 			],
 			"nullsNotDistinct": false,
-			"name": "list_items_list_id_year_unique",
-			"entityType": "uniques",
-			"schema": "public",
-			"table": "list_items"
+			"entityType": "uniques"
 		},
 		{
-			"nameExplicit": false,
-			"columns": [
-				"token_hash"
-			],
-			"nullsNotDistinct": false,
-			"name": "owner_tokens_token_hash_key",
 			"schema": "public",
 			"table": "owner_tokens",
-			"entityType": "uniques"
-		},
-		{
+			"name": "owner_tokens_token_hash_key",
 			"nameExplicit": false,
 			"columns": [
 				"token_hash"
 			],
 			"nullsNotDistinct": false,
-			"name": "recovery_tokens_token_hash_key",
+			"entityType": "uniques"
+		},
+		{
 			"schema": "public",
 			"table": "recovery_tokens",
+			"name": "recovery_tokens_token_hash_key",
+			"nameExplicit": false,
+			"columns": [
+				"token_hash"
+			],
+			"nullsNotDistinct": false,
 			"entityType": "uniques"
 		}
-	],
-	"renames": []
+	]
 }

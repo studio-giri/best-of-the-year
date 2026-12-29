@@ -36,7 +36,7 @@ export const runDbScript = <E>(
 		 * Refuse to run in production
 		 */
 		const nodeEnv = yield* Config.withDefault(
-			Config.string("NODE_ENV"),
+			Config.String("NODE_ENV"),
 			"development",
 		);
 		if (nodeEnv === "production" || nodeEnv === "prod") {

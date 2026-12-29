@@ -6,7 +6,7 @@ import { RecoveryLinkRejectionCode } from "./RecoveryLinkRejectionCode.schema.ts
  * client renders the human message. Served as HTTP 422 (well-formed JSON,
  * semantically unprocessable).
  */
-export class RecoveryLinkRejected extends Schema.TaggedErrorClass<RecoveryLinkRejected>()(
+export class RecoveryLinkRejected extends Schema.TaggedError<RecoveryLinkRejected>()(
 	"RecoveryLinkRejected",
 	{
 		code: RecoveryLinkRejectionCode,

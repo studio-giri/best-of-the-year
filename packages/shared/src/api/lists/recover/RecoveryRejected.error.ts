@@ -7,7 +7,7 @@ import { RecoveryRejectionCode } from "./RecoveryRejectionCode.schema.ts";
  * message (the same strings the claim flow uses). Served as HTTP 422 (well-formed
  * JSON, semantically unprocessable).
  */
-export class RecoveryRejected extends Schema.TaggedErrorClass<RecoveryRejected>()(
+export class RecoveryRejected extends Schema.TaggedError<RecoveryRejected>()(
 	"RecoveryRejected",
 	{
 		code: RecoveryRejectionCode,

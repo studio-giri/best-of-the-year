@@ -11,11 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LayoutRouteImport } from './routes/_layout'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
-import { Route as LayoutRecoverRequestRouteImport } from './routes/_layout/recover/request'
 import { Route as LayoutListClaimRouteImport } from './routes/_layout/list/claim'
+import { Route as LayoutRecoverRequestRouteImport } from './routes/_layout/recover/request'
 import { Route as LayoutListListIdIndexRouteImport } from './routes/_layout/list/$listId/index'
-import { Route as LayoutRecoverConsumeTokenRouteImport } from './routes/_layout/recover/consume/$token'
 import { Route as LayoutListListIdEditRouteImport } from './routes/_layout/list/$listId/edit'
+import { Route as LayoutRecoverConsumeTokenRouteImport } from './routes/_layout/recover/consume/$token'
 
 const LayoutRoute = LayoutRouteImport.update({
   id: '/_layout',
@@ -26,19 +26,24 @@ const LayoutIndexRoute = LayoutIndexRouteImport.update({
   path: '/',
   getParentRoute: () => LayoutRoute,
 } as any)
-const LayoutRecoverRequestRoute = LayoutRecoverRequestRouteImport.update({
-  id: '/recover/request',
-  path: '/recover/request',
-  getParentRoute: () => LayoutRoute,
-} as any)
 const LayoutListClaimRoute = LayoutListClaimRouteImport.update({
   id: '/list/claim',
   path: '/list/claim',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutRecoverRequestRoute = LayoutRecoverRequestRouteImport.update({
+  id: '/recover/request',
+  path: '/recover/request',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutListListIdIndexRoute = LayoutListListIdIndexRouteImport.update({
   id: '/list/$listId/',
   path: '/list/$listId/',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutListListIdEditRoute = LayoutListListIdEditRouteImport.update({
+  id: '/list/$listId/edit',
+  path: '/list/$listId/edit',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutRecoverConsumeTokenRoute =
@@ -47,11 +52,6 @@ const LayoutRecoverConsumeTokenRoute =
     path: '/recover/consume/$token',
     getParentRoute: () => LayoutRoute,
   } as any)
-const LayoutListListIdEditRoute = LayoutListListIdEditRouteImport.update({
-  id: '/list/$listId/edit',
-  path: '/list/$listId/edit',
-  getParentRoute: () => LayoutRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof LayoutIndexRoute
@@ -127,18 +127,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutIndexRouteImport
       parentRoute: typeof LayoutRoute
     }
-    '/_layout/recover/request': {
-      id: '/_layout/recover/request'
-      path: '/recover/request'
-      fullPath: '/recover/request'
-      preLoaderRoute: typeof LayoutRecoverRequestRouteImport
-      parentRoute: typeof LayoutRoute
-    }
     '/_layout/list/claim': {
       id: '/_layout/list/claim'
       path: '/list/claim'
       fullPath: '/list/claim'
       preLoaderRoute: typeof LayoutListClaimRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/recover/request': {
+      id: '/_layout/recover/request'
+      path: '/recover/request'
+      fullPath: '/recover/request'
+      preLoaderRoute: typeof LayoutRecoverRequestRouteImport
       parentRoute: typeof LayoutRoute
     }
     '/_layout/list/$listId/': {
@@ -148,18 +148,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutListListIdIndexRouteImport
       parentRoute: typeof LayoutRoute
     }
-    '/_layout/recover/consume/$token': {
-      id: '/_layout/recover/consume/$token'
-      path: '/recover/consume/$token'
-      fullPath: '/recover/consume/$token'
-      preLoaderRoute: typeof LayoutRecoverConsumeTokenRouteImport
-      parentRoute: typeof LayoutRoute
-    }
     '/_layout/list/$listId/edit': {
       id: '/_layout/list/$listId/edit'
       path: '/list/$listId/edit'
       fullPath: '/list/$listId/edit'
       preLoaderRoute: typeof LayoutListListIdEditRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/recover/consume/$token': {
+      id: '/_layout/recover/consume/$token'
+      path: '/recover/consume/$token'
+      fullPath: '/recover/consume/$token'
+      preLoaderRoute: typeof LayoutRecoverConsumeTokenRouteImport
       parentRoute: typeof LayoutRoute
     }
   }

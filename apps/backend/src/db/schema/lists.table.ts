@@ -41,7 +41,8 @@ export const listsTable = pgTable(
 		}).notNull(),
 
 		// Private contact (never returned to clients). Stored trimmed, in the typed
-		// casing — it is never displayed, so casing carries no meaning. Uniqueness
+		// casing — it is never displayed, so casing carries no meaning — and with its
+		// domain in ASCII form, so that one inbox has one spelling. Uniqueness
 		// is enforced case- and whitespace-insensitively by the functional index
 		// below.
 		email: varchar({

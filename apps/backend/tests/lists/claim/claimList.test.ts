@@ -309,6 +309,24 @@ describe("POST /lists (claim)", () => {
 		expect(rows).toHaveLength(1);
 	});
 
+	// Both spellings are delivered to the same inbox.
+	test("rejects a duplicate email whose domain is spelled with look-alike letters", async () => {
+		const { handler } = ctx;
+		const first = await claim(handler, {
+			email: "look-alike@gmail.com",
+			username: "look-alike-first",
+		});
+		expect(first.status).toBe(200);
+
+		const { status, json } = await claim(handler, {
+			email: "look-alike@ｇmail.com",
+			username: "look-alike-second",
+		});
+
+		expect(status).toBe(422);
+		expect(json.code).toBe("email_taken");
+	});
+
 	// When both email and username already exist, email takes precedence: the
 	// duplicate-email refusal (with its recovery path) wins over username_taken.
 	test("prefers email_taken over username_taken when both collide", async () => {

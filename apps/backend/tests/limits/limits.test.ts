@@ -159,7 +159,10 @@ describe("limits on recovery emails and new lists", () => {
 		expect((await recover(email.toUpperCase(), "192.0.2.2")).status).toBe(200);
 		expect((await recover(`  ${email} `, "192.0.2.3")).status).toBe(200);
 
-		const refused = await recover(email, "192.0.2.4");
+		const refused = await recover(
+			email.replace("example", "ｅxample"),
+			"192.0.2.4",
+		);
 
 		expect(refused.status).toBe(429);
 		expect(refused.tag).toBe("RecoveryLinksAlreadySent");

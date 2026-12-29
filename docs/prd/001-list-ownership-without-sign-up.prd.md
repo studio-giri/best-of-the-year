@@ -60,7 +60,7 @@ concern (see Out of Scope).
 
 ### One List per email
 
-- REQ-6: An email address backs at most one List; entering an email that already has one is refused before a second can be claimed, with an explanation of why a second isn't possible.
+- REQ-6: An email address backs at most one List, however its letter case or its domain is spelled; entering an email that already has one is refused before a second can be claimed, with an explanation of why a second isn't possible.
 - REQ-7: A person refused for a duplicate email is given a clear path back into their existing List (a recovery request), not left at a dead end.
 
 ### Unique username
@@ -97,10 +97,10 @@ concern (see Out of Scope).
 | Recovery emails sent | 20 per hour | IP address |
 | Lists created | 100 per hour | IP address |
 
-These are starting values, to adjust once there is real usage.
+These are starting values, to adjust once there is real usage. IPv6 addresses are counted by /64 block, the range one home or company usually gets, so people sharing a block share its limit.
 
 - REQ-27: Once an address has received its limit of recovery emails, from any network, no other is sent to it; the person is told that links were already sent, to check their inbox and spam, or to try again in an hour.
-- REQ-28: Once a network has requested its limit of recovery emails, no other is sent for it, whatever the address; the person is told there were too many requests from their network and to try again in an hour, without being accused. When the address is at its limit too, the REQ-27 message is shown.
+- REQ-28: Once a network has requested its limit of recovery emails, no other is sent for it, whatever the address; the person is told there were too many requests from their network and to try again in an hour, without being accused. When the address is at its limit too, the REQ-27 message is shown; an address with no List still gets the REQ-13 answer.
 - REQ-29: Once a network has created its limit of Lists, a claim from it creates nothing and shows the same network message, with what the person typed still in the form.
 - REQ-30: Only emails sent and Lists created count. A request refused for another reason, or an email that could not be sent, never uses up a limit.
 - REQ-31: A limit lifts on its own with time. While it lasts, links already received still work, and reading or editing a List is unaffected.

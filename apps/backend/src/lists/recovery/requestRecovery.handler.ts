@@ -1,4 +1,3 @@
-import { validateEmail } from "@boty/shared/api/lists/claim/claimRules";
 import { NetworkLimitReached } from "@boty/shared/api/lists/NetworkLimitReached.error";
 import { RecoveryLinksAlreadySent } from "@boty/shared/api/lists/recover/RecoveryLinksAlreadySent.error";
 import { RecoveryRejected } from "@boty/shared/api/lists/recover/RecoveryRejected.error";
@@ -12,6 +11,7 @@ import { Env } from "../../env.ts";
 import { releaseLimitSlots } from "../../limits/releaseLimitSlots.ts";
 import { takeLimitSlot } from "../../limits/takeLimitSlot.ts";
 import { Mailer } from "../../mailer/Mailer.ts";
+import { readEmail } from "../readEmail.ts";
 import { coerceLanguage } from "./coerceLanguage.ts";
 import { countRecoveryEmail } from "./countRecoveryEmail.ts";
 import { issueRecoveryToken } from "./recoveryToken.service.ts";
@@ -37,15 +37,14 @@ export function requestRecovery(
 	return Effect.gen(function* () {
 		// Reuse the same email validation used at claim time, so rejection codes
 		// and messages match across both flows. Refuse before any lookup runs.
-		const trimmedEmail = body.email.trim();
-		const emailErrorCode = validateEmail(trimmedEmail);
-		if (emailErrorCode) {
-			return yield* Effect.fail(
-				new RecoveryRejected({
-					code: emailErrorCode,
-				}),
-			);
-		}
+		const email = yield* readEmail(body.email).pipe(
+			Effect.mapError(
+				(code) =>
+					new RecoveryRejected({
+						code,
+					}),
+			),
+		);
 
 		// Match case and whitespace insensitively against the same
 		// lower(trim(email)) expression the unique index is built on.
@@ -56,9 +55,7 @@ export function requestRecovery(
 				email: listsTable.email,
 			})
 			.from(listsTable)
-			.where(
-				sql`lower(trim(${listsTable.email})) = ${trimmedEmail.toLowerCase()}`,
-			)
+			.where(sql`lower(trim(${listsTable.email})) = ${email.toLowerCase()}`)
 			.pipe(Effect.orDie);
 
 		const list = matches[0];

@@ -1,9 +1,6 @@
 import type { ClaimListBody } from "@boty/shared/api/lists/claim/ClaimListBody.schema";
 import { ClaimRejected } from "@boty/shared/api/lists/claim/ClaimRejected.error";
-import {
-	validateEmail,
-	validateUsername,
-} from "@boty/shared/api/lists/claim/claimRules";
+import { validateUsername } from "@boty/shared/api/lists/claim/claimRules";
 import { NetworkLimitReached } from "@boty/shared/api/lists/NetworkLimitReached.error";
 import { sql } from "drizzle-orm";
 import { Effect } from "effect";
@@ -16,6 +13,7 @@ import {
 } from "../../db/schema/lists.table.ts";
 import { takeLimitSlot } from "../../limits/takeLimitSlot.ts";
 import { mintOwnerToken } from "../ownerToken.service.ts";
+import { readEmail } from "../readEmail.ts";
 
 /**
  * Claim a list: validate the input, persist the list and a fresh Owner token,
@@ -25,15 +23,14 @@ import { mintOwnerToken } from "../ownerToken.service.ts";
 export function claimList(body: ClaimListBody, network: string) {
 	return Effect.gen(function* () {
 		// Validate email
-		const trimmedEmail = body.email.trim();
-		const emailError = validateEmail(trimmedEmail);
-		if (emailError) {
-			return yield* Effect.fail(
-				new ClaimRejected({
-					code: emailError,
-				}),
-			);
-		}
+		const email = yield* readEmail(body.email).pipe(
+			Effect.mapError(
+				(code) =>
+					new ClaimRejected({
+						code,
+					}),
+			),
+		);
 
 		// Validate username
 		const trimmedUsername = body.username.trim();
@@ -75,7 +72,7 @@ export function claimList(body: ClaimListBody, network: string) {
 						.insert(listsTable)
 						.values({
 							username: trimmedUsername,
-							email: trimmedEmail,
+							email,
 						})
 						.returning({
 							id: listsTable.id,
@@ -104,7 +101,7 @@ export function claimList(body: ClaimListBody, network: string) {
 								})
 								.from(listsTable)
 								.where(
-									sql`lower(trim(${listsTable.email})) = ${trimmedEmail.toLowerCase()}`,
+									sql`lower(trim(${listsTable.email})) = ${email.toLowerCase()}`,
 								)
 								.pipe(Effect.orDie);
 							return yield* Effect.fail(

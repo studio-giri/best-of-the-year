@@ -53,6 +53,7 @@ export function requestRecovery(
 		const matches = yield* db
 			.select({
 				id: listsTable.id,
+				email: listsTable.email,
 			})
 			.from(listsTable)
 			.where(
@@ -83,7 +84,9 @@ export function requestRecovery(
 		const sendLink = Effect.gen(function* () {
 			const rawToken = yield* issueRecoveryToken(list.id);
 			yield* mailer.sendOwnerLink({
-				to: trimmedEmail,
+				// The stored address, never the typed one: two different addresses can
+				// lowercase to the same text
+				to: list.email,
 				url: `${env.appBaseUrl}/recover/consume/${rawToken}`,
 				language,
 			});

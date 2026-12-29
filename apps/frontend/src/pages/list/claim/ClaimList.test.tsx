@@ -80,7 +80,7 @@ describe("ClaimList", () => {
 
 	test("blocks submit and shows the message for an invalid email", async () => {
 		renderWithLanguage(<ClaimList />);
-		fill("Email", "foo@");
+		fill("Email", "a@example.com, b@example.org");
 		fill("Username", "valid-name");
 		submit();
 

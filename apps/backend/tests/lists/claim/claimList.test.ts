@@ -73,6 +73,21 @@ async function seedList(
 	);
 }
 
+/** Emails of every list currently in the isolated schema. */
+async function allListEmails(runDb: Ctx["runDb"]) {
+	const rows = await runDb(
+		Effect.gen(function* () {
+			const db = yield* PgDrizzle;
+			return yield* db
+				.select({
+					email: listsTable.email,
+				})
+				.from(listsTable);
+		}),
+	);
+	return rows.map((row) => row.email);
+}
+
 // An already-claimed list the collision tests refute against. Each collision
 // test seeds this itself, so the constants are just the canonical stored forms;
 // tests vary case and whitespace around them.
@@ -180,6 +195,14 @@ describe("POST /lists (claim)", () => {
 			},
 		],
 		[
+			"comma-separated emails",
+			"email_invalid",
+			{
+				email: "a@example.com, b@example.org",
+				username: "valid-name",
+			},
+		],
+		[
 			"blank username",
 			"username_empty",
 			{
@@ -211,11 +234,24 @@ describe("POST /lists (claim)", () => {
 				username: `  ${"x".repeat(31)}  `,
 			},
 		],
-	])("rejects %s as %s", async (_desc, code, body) => {
-		const { handler } = ctx;
+	])("rejects %s as %s and creates no list", async (_desc, code, body) => {
+		const { handler, runDb } = ctx;
 		const { status, json } = await claim(handler, body);
 		expect(status).toBe(422);
 		expect(json.code).toBe(code);
+		expect(await allListEmails(runDb)).toHaveLength(0);
+	});
+
+	test("stores the email without the spaces typed around it", async () => {
+		const { handler, runDb } = ctx;
+		const { status } = await claim(handler, {
+			email: "  first.last+games@mail.my-site.co.uk  ",
+			username: "valid-name",
+		});
+		expect(status).toBe(200);
+		expect(await allListEmails(runDb)).toEqual([
+			"first.last+games@mail.my-site.co.uk",
+		]);
 	});
 
 	// Collision is case- and whitespace-insensitive; refused with username_taken

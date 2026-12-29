@@ -139,6 +139,10 @@ describe("POST /recover/request (request recovery)", () => {
 			`${"a".repeat(250)}@b.com`,
 			"longer than 254 chars",
 		],
+		[
+			"a@example.com, b@example.org",
+			"several addresses",
+		],
 	])("refuses %p as email_invalid (%s) and runs no lookup", async (email) => {
 		const { status, json } = await recover(ctx, email);
 		expect(status).toBe(422);
@@ -156,7 +160,9 @@ describe("POST /recover/request (request recovery)", () => {
 		expect(status).toBe(200);
 		expect(json.outcome).toBe("sent");
 		expect(await allRecoveryTokens(ctx)).toHaveLength(1);
-		expect(ctx.mailerCalls).toHaveLength(1);
+		expect(ctx.mailerCalls.map((call) => call.to)).toEqual([
+			"paulin@x.com",
+		]);
 	});
 
 	// An email backing a list creates exactly one link (hash only, ~48h

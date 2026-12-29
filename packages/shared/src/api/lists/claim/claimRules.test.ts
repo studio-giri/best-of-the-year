@@ -17,8 +17,31 @@ describe("validateEmail", () => {
 		expect(validateEmail(value)).toBe("email_invalid");
 	});
 
-	test("accepts a well-formed email", () => {
-		expect(validateEmail("me@example.com")).toBeUndefined();
+	// Anything that is not exactly one bare address. A separator before the only
+	// `@` counts too: a mail library reads `a,b@example.com` as `b@example.com`.
+	test.each([
+		"a@example.com, b@example.org",
+		"a,b@example.com",
+		"a;b@example.com",
+		"a b@example.com",
+		"a@b@example.com",
+		"Name <me@example.com>",
+		"<me@example.com>",
+		"me@example.com (Name)",
+		"group:me@example.com",
+		".me@example.com",
+	])("flags %p as email_invalid, not being one bare address", (value) => {
+		expect(validateEmail(value)).toBe("email_invalid");
+	});
+
+	test.each([
+		"me@example.com",
+		"first.last+games@mail.my-site.co.uk",
+		"o'brien_99@example.com",
+		"élodie@société.fr",
+		"  me@example.com  ",
+	])("accepts the ordinary address %p", (value) => {
+		expect(validateEmail(value)).toBeUndefined();
 	});
 });
 

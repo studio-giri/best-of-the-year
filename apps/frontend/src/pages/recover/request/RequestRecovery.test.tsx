@@ -68,7 +68,7 @@ describe("RequestRecovery", () => {
 	// An invalid email shows its mapped message and blocks submit.
 	test("blocks submit and shows the message for an invalid email", async () => {
 		renderWithLanguage(<RequestRecovery />);
-		fill("Email", "foo@");
+		fill("Email", "a@example.com, b@example.org");
 		submit();
 
 		expect(await screen.findByText("Email is invalid.")).toBeTruthy();

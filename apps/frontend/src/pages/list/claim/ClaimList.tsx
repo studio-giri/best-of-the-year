@@ -3,6 +3,7 @@ import {
 	validateEmail,
 	validateUsername,
 } from "@boty/shared/api/lists/claim/claimRules";
+import { NetworkLimitReached } from "@boty/shared/api/lists/NetworkLimitReached.error";
 import { useForm } from "@tanstack/react-form";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Schema } from "effect";
@@ -65,6 +66,15 @@ export function ClaimList() {
 					setServerError({
 						message: messages.rejections[error.code],
 						offerRecovery: error.code === "email_taken",
+					});
+					return;
+				}
+				// Too many lists came from this network lately: nothing to correct, so
+				// what was typed stays in the form for a later try.
+				if (Schema.is(NetworkLimitReached)(error)) {
+					setServerError({
+						message: messages.networkLimitReached,
+						offerRecovery: false,
 					});
 					return;
 				}

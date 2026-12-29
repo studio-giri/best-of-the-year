@@ -131,7 +131,7 @@ is something a person almost never meets.
 - **A game catalogue, autocomplete, or verifying a title names a real game.**
 - **Offline editing**, or queuing a commit made without a connection.
 - **Archiving or deleting a List**, and **editing the username or email** (the latter already out of scope in PRD-001). Both on `docs/ROADMAP.md`. With REQ-9's floor in place, deletion becomes the only route by which a List that has held a game ends up holding none — so a person asking to empty their list entirely is asking for a feature this release does not have.
-- **Rate limiting or abuse protection on commits.** As in PRD-001, acknowledged and deferred.
+- **Rate limiting or abuse protection on commits.** Acknowledged and deferred: the limits in PRD-001 cover recovery emails and new Lists only.
 
 ## Further Notes
 

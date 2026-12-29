@@ -1,6 +1,7 @@
 import type { ClaimRejectionCode } from "@boty/shared/api/lists/claim/ClaimRejectionCode.schema";
 import { emailRejectionMessages } from "#/lib/emailRejectionMessages.ts";
 import { defineMessages } from "#/lib/language/defineMessages.ts";
+import { networkLimitMessage } from "#/lib/networkLimitMessage.ts";
 
 /**
  * The claim form's copy, per Language. The `rejections` map renders the server's
@@ -28,6 +29,7 @@ export const claimMessages = defineMessages({
 			username_taken: "Username taken. Pick another.",
 			email_taken: "This email already has a list. If it's yours,",
 		} satisfies Record<ClaimRejectionCode, string>,
+		networkLimitReached: networkLimitMessage.en,
 		recoverCtaLabel: "you can recover access to it.",
 		ownerTokenNotStored:
 			"Your list was created, but this browser couldn't save your access to it. Open another browser and use the Recover List form to gain access.",
@@ -51,6 +53,7 @@ export const claimMessages = defineMessages({
 			username_taken: "Nom d'utilisateur déjà pris. Choisis-en un autre.",
 			email_taken: "Une liste existe déjà pour cet e-mail. Si c'est la tienne,",
 		},
+		networkLimitReached: networkLimitMessage.fr,
 		recoverCtaLabel: "tu peux récupérer l'accès à ta liste.",
 		ownerTokenNotStored:
 			"Ta liste a été créée, mais ce navigateur n'a pas pu enregistrer ton accès. Ouvre un autre navigateur et utilise le formulaire de récupération pour y accéder.",

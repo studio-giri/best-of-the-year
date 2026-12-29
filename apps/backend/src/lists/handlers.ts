@@ -1,5 +1,6 @@
 import { Api } from "@boty/shared/api/Api";
 import { HttpApiBuilder } from "effect/http-api";
+import { clientNetwork } from "../network/clientNetwork.ts";
 import { claimList } from "./claim/claimList.handler.ts";
 import { findListById } from "./find/findListById.handler.ts";
 import { saveListItems } from "./items/saveListItems.handler.ts";
@@ -16,7 +17,11 @@ export const HttpListsLive = HttpApiBuilder.group(Api, "lists", (handlers) =>
 				body: payload,
 			}),
 		)
-		.handle("claim", ({ payload }) => claimList(payload))
-		.handle("requestRecovery", ({ payload }) => requestRecovery(payload))
+		.handle("claim", ({ payload, request }) =>
+			claimList(payload, clientNetwork(request.remoteAddress)),
+		)
+		.handle("requestRecovery", ({ payload, request }) =>
+			requestRecovery(payload, clientNetwork(request.remoteAddress)),
+		)
 		.handle("consumeRecovery", ({ payload }) => consumeRecovery(payload)),
 );

@@ -1,20 +1,30 @@
 import { randomUUID } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { Effect, Layer, Redacted } from "effect";
-import { HttpRouter, HttpServer } from "effect/http";
+import type { RecoveryVolumeAlertProps } from "@boty/emails/recoveryVolumeAlert";
+import { Effect, Layer, Option, Redacted } from "effect";
+import { HttpRouter, HttpServer, HttpServerRequest } from "effect/http";
+import { IpNetwork } from "effect/net";
 import { Pool } from "pg";
 import { makePgClientLayer } from "../../src/db/PgClient.ts";
 import { type PgDrizzle, PgDrizzleLive } from "../../src/db/PgDrizzle.ts";
 import { Env } from "../../src/env.ts";
 import { HttpApiHandlersLive } from "../../src/http.ts";
 import { Mailer, type SendOwnerLinkArgs } from "../../src/mailer/Mailer.ts";
+import { TrustedProxiesLive } from "../../src/network/TrustedProxies.ts";
 
 const MIGRATIONS_DIR = join(import.meta.dir, "../../drizzle");
 
 // Fixed frontend origin the test Env hands the handler, so recovery-link URL
 // assertions are deterministic.
 const TEST_APP_BASE_URL = "http://app.test";
+
+// The one proxy the test Env trusts, and a daily alert threshold low enough to reach.
+const TEST_TRUSTED_PROXY = "10.0.0.1/32";
+const TEST_ALERT_THRESHOLD = 5;
+
+/** Test-only request header standing for the address of the socket peer. */
+export const SOCKET_ADDRESS_HEADER = "x-test-socket-address";
 
 /**
  * Spin up a fully isolated test environment for one test suite.
@@ -102,6 +112,10 @@ export async function makeTestCtx() {
 	const TestEnv = Layer.succeed(Env, {
 		databaseUrl: Redacted.make(testUrl.toString()),
 		appBaseUrl: TEST_APP_BASE_URL,
+		trustedProxies: [
+			IpNetwork.fromStringUnsafe(TEST_TRUSTED_PROXY),
+		],
+		recoveryAlertThreshold: TEST_ALERT_THRESHOLD,
 	});
 
 	/**
@@ -110,10 +124,31 @@ export async function makeTestCtx() {
 	 * is closed over and returned below.
 	 */
 	const mailerCalls: SendOwnerLinkArgs[] = [];
+	const alertCalls: RecoveryVolumeAlertProps[] = [];
+	// Set one to make the matching send fail, as an unreachable SMTP server would.
+	const mailerFailures = {
+		ownerLink: false,
+		alert: false,
+	};
+	// Runs during an owner link send, which waits for it: a slow SMTP server.
+	const mailerHooks: {
+		duringOwnerLink?: (() => Promise<void>) | undefined;
+	} = {};
 	const TestMailer = Layer.succeed(Mailer, {
 		sendOwnerLink: (args) =>
-			Effect.sync(() => {
+			Effect.promise(async () => {
+				await mailerHooks.duringOwnerLink?.();
+				if (mailerFailures.ownerLink) {
+					throw new Error("SMTP is down");
+				}
 				mailerCalls.push(args);
+			}),
+		sendRecoveryVolumeAlert: (args) =>
+			Effect.sync(() => {
+				if (mailerFailures.alert) {
+					throw new Error("SMTP is down");
+				}
+				alertCalls.push(args);
 			}),
 	});
 
@@ -122,7 +157,10 @@ export async function makeTestCtx() {
 	 * HttpRouter (provideRequest); the PgClient, Env, Mailer and platform services
 	 * (HttpServer.layerServices) are regular layers.
 	 */
-	const TestAppLayer = HttpApiHandlersLive.pipe(
+	const TestAppLayer = Layer.mergeAll(
+		HttpApiHandlersLive,
+		TrustedProxiesLive.pipe(Layer.provide(TestEnv)),
+	).pipe(
 		HttpRouter.provideRequest(
 			Layer.mergeAll(PgDrizzleLive, TestEnv, TestMailer),
 		),
@@ -137,6 +175,18 @@ export async function makeTestCtx() {
 	 */
 	const app = HttpRouter.toWebHandler(TestAppLayer, {
 		disableLogger: true,
+		// There is no socket here, so a test says which address it connects from
+		middleware: (httpEffect) =>
+			Effect.updateService(
+				httpEffect,
+				HttpServerRequest.HttpServerRequest,
+				(request) =>
+					request.modify({
+						remoteAddress: Option.fromNullishOr(
+							request.headers[SOCKET_ADDRESS_HEADER],
+						),
+					}),
+			),
 	});
 
 	/**
@@ -176,6 +226,9 @@ export async function makeTestCtx() {
 		// Recovery-request assertions read these: the captured Mailer calls and
 		// the frontend origin the emailed link is built from.
 		mailerCalls,
+		alertCalls,
+		mailerFailures,
+		mailerHooks,
 		appBaseUrl: TEST_APP_BASE_URL,
 	};
 }

@@ -151,7 +151,8 @@ describe("POST /recover/request (request recovery)", () => {
 		expect(ctx.mailerCalls).toHaveLength(0);
 	});
 
-	// The email is matched ignoring letter case and surrounding whitespace.
+	// The email is matched ignoring letter case and surrounding whitespace, and the
+	// link goes to the address as it was stored.
 	test("matches case- and whitespace-insensitively", async () => {
 		await seedList(ctx, "Paulin@x.com");
 
@@ -161,8 +162,20 @@ describe("POST /recover/request (request recovery)", () => {
 		expect(json.outcome).toBe("sent");
 		expect(await allRecoveryTokens(ctx)).toHaveLength(1);
 		expect(ctx.mailerCalls.map((call) => call.to)).toEqual([
-			"paulin@x.com",
+			"Paulin@x.com",
 		]);
+	});
+
+	// U+212A (Kelvin sign) lowercases to "k", so this other address matches the
+	// list. The link must still reach only the address the list was claimed with.
+	test("never sends the link to a look-alike of the stored address", async () => {
+		await seedList(ctx, "kim@example.com");
+
+		await recover(ctx, "\u212Aim@example.com");
+
+		expect(
+			ctx.mailerCalls.filter(({ to }) => to !== "kim@example.com"),
+		).toHaveLength(0);
 	});
 
 	// An email backing a list creates exactly one link (hash only, ~48h

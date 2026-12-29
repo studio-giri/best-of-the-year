@@ -19,7 +19,8 @@ Single-context repo:
 ├── docs/adr/
 │   ├── 001-accountless-owner-tokens.md
 │   ├── 002-client-owned-language.md
-│   └── 003-whole-list-writes.md
+│   ├── 003-whole-list-writes.md
+│   └── 004-request-limits-in-postgres.md
 ├── apps/
 └── packages/
 ```

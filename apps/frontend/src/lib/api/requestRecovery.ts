@@ -6,8 +6,9 @@ import { client } from "./client.ts";
 /**
  * Ask for a recovery link to be emailed.
  *
- * A `RecoveryRejected` 422 rejects the promise, so a refusal reaches the caller
- * as a failed mutation carrying the reason code.
+ * A `RecoveryRejected` 422, or a `RecoveryLinksAlreadySent` or
+ * `NetworkLimitReached` 429, rejects the promise, so a refusal reaches the caller
+ * as a failed mutation carrying the reason.
  */
 export function requestRecovery(
 	input: RequestRecoveryBody,

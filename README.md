@@ -32,6 +32,18 @@ Email templates ([react-email](https://react.email/)) live in `packages/emails`.
 bun run --cwd packages/emails dev   # preview server at http://localhost:3006
 ```
 
+## Request limits
+
+Recovery emails and new lists are limited per email address and per IP address ([PRD 001](docs/prd/001-list-ownership-without-sign-up.prd.md#limits-on-recovery-emails-and-new-lists), [ADR 004](docs/adr/004-request-limits-in-postgres.md)). The values are in `apps/backend/src/limits/limits.ts`. A deployment sets, in the backend's environment:
+
+| Variable | Required | What it does |
+|---|---|---|
+| `TRUSTED_PROXIES` | Behind a reverse proxy | Networks of the proxies, in CIDR notation, separated by commas without spaces (`10.0.0.0/8,fd00::/8`). |
+| `OPERATOR_EMAIL` | Yes | Who is alerted when a day's recovery emails pass the threshold. |
+| `RECOVERY_ALERT_THRESHOLD` | No, 200 | That threshold. Sending is never stopped. |
+
+**Behind a proxy without `TRUSTED_PROXIES`, all visitors share the proxy's address and so a single limit**: after 20 recovery emails in an hour, nobody can recover a list. The proxy must append the client's address to `X-Forwarded-For`, and the listed networks must not include any that visitors connect from. To check a deployment, request a recovery email and look at `limit_slots`: in the `recovery_emails_per_network` row, `subject` must be your own public address (for IPv6, its /64 block).
+
 ## Checks
 
 ```bash

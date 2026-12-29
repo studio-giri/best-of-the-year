@@ -1,8 +1,11 @@
-import { Config, Context, Effect, Layer, Redacted } from "effect";
+import { Config, Context, Effect, Layer, Redacted, Schema } from "effect";
+import type { IpNetwork } from "effect/net";
 
 interface EnvShape {
 	readonly databaseUrl: Redacted.Redacted<string>;
 	readonly appBaseUrl: string;
+	readonly trustedProxies: ReadonlyArray<IpNetwork.IpNetwork>;
+	readonly recoveryAlertThreshold: number;
 }
 
 export class Env extends Context.Service<Env, EnvShape>()("Env") {
@@ -32,9 +35,27 @@ export class Env extends Context.Service<Env, EnvShape>()("Env") {
 			 */
 			const appBaseUrl = yield* Config.String("APP_BASE_URL");
 
+			/**
+			 * Networks of the proxies allowed to say who the client is, in CIDR
+			 * notation. None by default: a forwarding header can be forged.
+			 */
+			const trustedProxies = yield* Config.Array(
+				Schema.IpNetworkFromString,
+				"TRUSTED_PROXIES",
+			).pipe(Config.withDefault([]));
+
+			/**
+			 * Number of recovery emails in a day past which the operator is alerted
+			 */
+			const recoveryAlertThreshold = yield* Config.Int(
+				"RECOVERY_ALERT_THRESHOLD",
+			).pipe(Config.withDefault(200));
+
 			return {
 				databaseUrl,
 				appBaseUrl,
+				trustedProxies,
+				recoveryAlertThreshold,
 			};
 		}),
 	);

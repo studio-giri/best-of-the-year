@@ -7,7 +7,9 @@ import { PgClientLive } from "./db/PgClient.ts";
 import { PgDrizzleLive } from "./db/PgDrizzle.ts";
 import { Env } from "./env.ts";
 import { HttpApiHandlersLive } from "./http.ts";
+import { LimitSlotsPurgeLive } from "./limits/LimitSlotsPurge.ts";
 import { Mailer } from "./mailer/Mailer.ts";
+import { TrustedProxiesLive } from "./network/TrustedProxies.ts";
 
 const DbLive = PgClientLive.pipe(Layer.provide(Env.Live));
 
@@ -26,12 +28,14 @@ const ApiLive = HttpApiHandlersLive.pipe(
 );
 
 /**
- * Everything that registers routes into the HttpRouter: the typed API
- * handlers, the Swagger UI and the CORS middleware. Request logging is
- * enabled by default in v4's HttpRouter.serve.
+ * Everything the server runs: the typed API handlers, the Swagger UI, the
+ * trusted-proxy and CORS middleware, and the background purge of limit slots.
+ * Request logging is enabled by default in v4's HttpRouter.serve.
  */
 const AppLive = Layer.mergeAll(
 	ApiLive,
+	TrustedProxiesLive.pipe(Layer.provide(Env.Live)),
+	LimitSlotsPurgeLive.pipe(Layer.provide(PgDrizzleLive), Layer.provide(DbLive)),
 	HttpApiSwagger.layer(Api),
 	HttpRouter.cors(),
 );

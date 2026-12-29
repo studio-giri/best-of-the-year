@@ -18,7 +18,11 @@ describe("makeMailer", () => {
 			},
 		} as unknown as Transporter;
 		return {
-			mailer: makeMailer(transporter, "Best of the Year <noreply@boty.test>"),
+			mailer: makeMailer(
+				transporter,
+				"Best of the Year <noreply@boty.test>",
+				"operator@boty.test",
+			),
 			sent,
 		};
 	};
@@ -64,5 +68,23 @@ describe("makeMailer", () => {
 		expect(message?.text).toContain("Récupérer ma liste");
 		// The link survives localization.
 		expect(message?.html).toContain("http://localhost:3001/recover/raw-token");
+	});
+
+	// The operator has no chosen Language, so the alert carries both.
+	test("sends the volume alert to the operator in English and French", async () => {
+		const { mailer, sent } = makeCapturingMailer();
+
+		await mailer
+			.sendRecoveryVolumeAlert({
+				day: "2026-12-29",
+				threshold: 200,
+			})
+			.pipe(Effect.runPromise);
+
+		expect(sent).toHaveLength(1);
+		const message = sent[0];
+		expect(message?.to).toBe("operator@boty.test");
+		expect(message?.text).toContain("More than 200 recovery emails");
+		expect(message?.text).toContain("Plus de 200 e-mails de récupération");
 	});
 });
